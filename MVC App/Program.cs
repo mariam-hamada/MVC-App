@@ -1,3 +1,8 @@
+using Microsoft.EntityFrameworkCore;
+using MVC_App.Context;
+using MVC_App.Repositories.Classes;
+using MVC_App.Repositories.Interfaces;
+
 namespace MVC_App
 {
     public class Program
@@ -8,6 +13,13 @@ namespace MVC_App
 
             // Add services to the container.
             builder.Services.AddControllersWithViews();
+
+            builder.Services.AddDbContext<GymDbContext>(options => {
+                options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+            });
+
+            builder.Services.AddScoped<IPlanRepository, PlanRepository>();
+            builder.Services.AddScoped<IMembershipRepository, MembershipRepsitory>();
 
             var app = builder.Build();
 
