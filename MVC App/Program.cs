@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using MVC_App.Context;
 using MVC_App.Repositories.Classes;
 using MVC_App.Repositories.Interfaces;
+using MVC_App.Services.Classes;
+using MVC_App.Services.Interfaces;
 
 namespace MVC_App
 {
@@ -20,6 +22,10 @@ namespace MVC_App
 
             builder.Services.AddScoped<IPlanRepository, PlanRepository>();
             builder.Services.AddScoped<IMembershipRepository, MembershipRepsitory>();
+            builder.Services.AddScoped<IMemberRepository, MemberRepository>();
+
+            builder.Services.AddScoped<IPlanService, PlanService>();
+            builder.Services.AddScoped<IMemberService, MemberService>();
 
             var app = builder.Build();
 
