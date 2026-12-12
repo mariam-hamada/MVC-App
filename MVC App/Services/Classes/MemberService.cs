@@ -1,4 +1,6 @@
-﻿using MVC_App.Repositories.Interfaces;
+﻿using AutoMapper;
+using AutoMapper.Execution;
+using MVC_App.Repositories.Interfaces;
 using MVC_App.Services.Interfaces;
 using MVC_App.ViewModels.Member;
 
@@ -7,22 +9,20 @@ namespace MVC_App.Services.Classes
     public class MemberService : IMemberService
     {
         private readonly IMemberRepository memberRepository;
+        private readonly IMapper mapper;
+        private readonly IMembershipRepository membershipRepository;
 
-        public MemberService( IMemberRepository memberRepository)
+        public MemberService(IMemberRepository memberRepository, IMapper mapper , IMembershipRepository membershipRepository)
         {
             this.memberRepository = memberRepository;
+            this.mapper = mapper;
+            this.membershipRepository = membershipRepository;
         }
+
         public async Task<IEnumerable<MemberViewModel>> GetAllMembersAsync(CancellationToken ct = default)
         {
             var members = await memberRepository.GetAllAsync(ct);
-            var memberVM = members.Select(m => new MemberViewModel ()
-            {
-                Id = m.Id,
-                Name = m.Name,
-                Email = m.Email,
-                Phone = m.Phone,
-                Gender = m.Gender.ToString()
-            });
+            var memberVM = mapper.Map<IEnumerable<MemberViewModel>>(members);
 
             return memberVM;
         }
@@ -43,6 +43,59 @@ namespace MVC_App.Services.Classes
                 Address = $"{member.Address.BuildingNumber} - {member.Address.Street} - {member.Address.City}"
             };
             return memberVM;
+        }
+
+        public async Task<bool> AddAsync(CreateMemberViewModel createMember, CancellationToken ct = default)
+        {
+            if (await memberRepository.AnyAsync(m => m.Email == createMember.Email))
+                return false;
+            if (await memberRepository.AnyAsync(m => m.Phone == createMember.Phone))
+                return false;
+
+
+            var member = mapper.Map<MVC_App.Entities.Member>(createMember);
+            var result = await memberRepository.AddAsync(member, ct) > 0;
+
+            return result;  
+
+        }
+
+        public async Task<UpdateMemberViewModel> GetMemberToUpdateAsync(int id, CancellationToken ct = default)
+        {
+            var member = await memberRepository.GetFirstOrDefault(M => M.Id == id, ct);
+            
+            if (member == null)
+                return null;
+
+            var memberVM = mapper.Map<UpdateMemberViewModel>(member);
+            return memberVM;
+        }
+
+        public async Task<bool> UpdateMemberAsync(int id, UpdateMemberViewModel updateMember, CancellationToken ct = default)
+        {
+            var member = await memberRepository.GetFirstOrDefault(M => M.Id == id, ct);
+            if (member == null)
+                return false;
+            if (await memberRepository.AnyAsync(m => m.Email == updateMember.Email && m.Id != id))
+                return false;
+            if (await memberRepository.AnyAsync(m => m.Phone == updateMember.Phone && m.Id != id))
+                return false;
+
+            mapper.Map(updateMember, member);
+            return await memberRepository.UpdateAsync(ct) > 0;
+        }
+
+        public async Task<bool> DeleteMemberAsync(int id, CancellationToken ct = default)
+        {
+            var member = await memberRepository.GetFirstOrDefault(M => M.Id == id, ct);
+            if (member == null)
+                return false;
+
+            var flag = await membershipRepository.AnyAsync(m => m.MemberId == id && m.EndDate > DateTime.Now, ct);
+            if (flag)
+                return false;
+
+            return await memberRepository.DeleteAsync(member, ct) > 0   ;
         }
     }
 }

@@ -1,0 +1,44 @@
+﻿using AutoMapper;
+using MVC_App.Entities;
+using MVC_App.ViewModels.Member;
+
+namespace MVC_App.Profiles
+{
+    public class MappingProfile : Profile
+    {
+        public MappingProfile()
+        {
+           MemberMapping();
+        }
+        private void MemberMapping()
+        {
+            CreateMap<Member, MemberViewModel>()
+                .ForMember(dest => dest.Gender, opt => opt.MapFrom(src => src.Gender.ToString()));
+
+            CreateMap<CreateMemberViewModel, Member>()
+             .ForMember(dest => dest.Gender, opt => opt.MapFrom(src => src.Gender))
+             .ForMember(dest => dest.Address, opt => opt.MapFrom(src => new Address
+             {
+                 BuildingNumber = src.BuildingNumber,
+                 Street = src.Street,
+                 City = src.City
+             }));
+
+            CreateMap<Member , UpdateMemberViewModel>()
+                .ForMember(dest => dest.BuildingNumber, opt => opt.MapFrom(src => src.Address.BuildingNumber))
+                .ForMember(dest => dest.Street, opt => opt.MapFrom(src => src.Address.Street))
+                .ForMember(dest => dest.City, opt => opt.MapFrom(src => src.Address.City));
+
+            CreateMap<UpdateMemberViewModel, Member>()
+                .ForMember(dest => dest.Name, otp => otp.Ignore())
+                .AfterMap((S, D) =>
+                {
+                    D.Address.BuildingNumber = S.BuildingNumber;
+                    D.Address.Street = S.Street;
+                    D.Address.City = S.City;
+                    D.UpdatedAt = DateTime.Now;
+                });
+        }
+
+    }
+}
