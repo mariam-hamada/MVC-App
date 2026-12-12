@@ -2,6 +2,7 @@
 using MVC_App.Context;
 using MVC_App.Entities;
 using MVC_App.Repositories.Interfaces;
+using System.Linq.Expressions;
 
 namespace MVC_App.Repositories.Classes
 {
@@ -36,6 +37,10 @@ namespace MVC_App.Repositories.Classes
             }
            
 
+        }
+        public async Task<bool> AnyAsync(Expression<Func<Plan, bool>> expression, CancellationToken ct = default)
+        {
+            return await dbContext.Plans.AnyAsync(expression);
         }
     }
 }

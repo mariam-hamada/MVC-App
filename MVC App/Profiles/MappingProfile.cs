@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using MVC_App.Entities;
 using MVC_App.ViewModels.Member;
+using MVC_App.ViewModels.Trainer;
 
 namespace MVC_App.Profiles
 {
@@ -9,6 +10,7 @@ namespace MVC_App.Profiles
         public MappingProfile()
         {
            MemberMapping();
+           TrainerMapping();
         }
         private void MemberMapping()
         {
@@ -30,6 +32,37 @@ namespace MVC_App.Profiles
                 .ForMember(dest => dest.City, opt => opt.MapFrom(src => src.Address.City));
 
             CreateMap<UpdateMemberViewModel, Member>()
+                .ForMember(dest => dest.Name, otp => otp.Ignore())
+                .AfterMap((S, D) =>
+                {
+                    D.Address.BuildingNumber = S.BuildingNumber;
+                    D.Address.Street = S.Street;
+                    D.Address.City = S.City;
+                    D.UpdatedAt = DateTime.Now;
+                });
+        }
+        private void TrainerMapping()
+        {
+            CreateMap<Trainer, TrainerViewModel>()
+                .ForMember(dest => dest.Gender, opt => opt.MapFrom(src => src.Gender.ToString()));
+                
+           
+
+            CreateMap<CreateTrainerViewModel, Trainer>()
+             .ForMember(dest => dest.Gender, opt => opt.MapFrom(src => src.Gender))
+             .ForMember(dest => dest.Address, opt => opt.MapFrom(src => new Address
+             {
+                 BuildingNumber = src.BuildingNumber,
+                 Street = src.Street,
+                 City = src.City
+             }));
+
+                CreateMap<Trainer, TrainerToUpdateViewModel>()
+                    .ForMember(dest => dest.BuildingNumber, opt => opt.MapFrom(src => src.Address.BuildingNumber))
+                    .ForMember(dest => dest.Street, opt => opt.MapFrom(src => src.Address.Street))
+                .ForMember(dest => dest.City, opt => opt.MapFrom(src => src.Address.City));
+
+            CreateMap<TrainerToUpdateViewModel, Trainer>()
                 .ForMember(dest => dest.Name, otp => otp.Ignore())
                 .AfterMap((S, D) =>
                 {
