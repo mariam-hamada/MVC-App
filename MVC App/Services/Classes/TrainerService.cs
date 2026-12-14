@@ -81,17 +81,17 @@ namespace MVC_App.Services.Classes
 
         public async Task<bool> DeleteTrainerAsync(int id, CancellationToken ct = default)
         {
-            var trainer = await trainerRepository.GetFirstOrDefault(M => M.Id == id, ct);
+            var trainer = await trainerRepository.GetFirstOrDefault(T => T.Id == id, ct);
             if (trainer == null)
                 return false;
 
-            var flag = await  sessionRepository.AnyAsync(m => m.Id == id && m.EndDate > DateTime.Now, ct);
+            var flag = await sessionRepository.AnyAsync(s => s.TrainerId == id && s.EndDate > DateTime.Now, ct);
             if (flag)
                 return false;
 
             return await trainerRepository.DeleteAsync(trainer, ct) > 0;
         }
 
-        
+
     }
 }

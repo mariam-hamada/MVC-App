@@ -66,5 +66,6 @@ namespace MVC_App.Repositories.Classes
             dbContext.Trainers.Remove(entity);
             return await SaveAsync(ct);
         }
+
     }
 }
