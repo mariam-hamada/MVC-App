@@ -1,6 +1,7 @@
 ﻿using AutoMapper;
 using MVC_App.Entities;
 using MVC_App.ViewModels.Member;
+using MVC_App.ViewModels.Session;
 using MVC_App.ViewModels.Trainer;
 
 namespace MVC_App.Profiles
@@ -11,6 +12,7 @@ namespace MVC_App.Profiles
         {
            MemberMapping();
            TrainerMapping();
+           SessionMapping();
         }
         private void MemberMapping()
         {
@@ -83,6 +85,17 @@ namespace MVC_App.Profiles
                     D.Address.City = S.City;
                     D.UpdatedAt = DateTime.Now;
                 }).ForMember(dest => dest.Speciality, opt => opt.MapFrom(src => src.Specialties));
+        }
+        private void SessionMapping()
+        {
+            CreateMap<CreateSessionViewModel, Session>();
+            CreateMap<Session, SessionViewModel>()
+                .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Trainer.Name));
+            CreateMap<Session, UpdateSessionViewModel>();
+            CreateMap<UpdateSessionViewModel, Session>()
+                .ForMember(dest => dest.Id, opt => opt.Ignore())
+                .ForMember(dest => dest.Capacity, opt => opt.Ignore());
+            CreateMap<Trainer, TrainerSelectViewModel>();
         }
 
     }

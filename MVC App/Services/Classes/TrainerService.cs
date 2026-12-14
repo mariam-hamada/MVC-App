@@ -18,7 +18,7 @@ namespace MVC_App.Services.Classes
         {
             this.trainerRepository = trainerRepository;
             this.mapper = mapper;
-            this.sessionRepository = sessionRepository ;
+            this.sessionRepository = sessionRepository;
         }
 
         public async Task<IEnumerable<TrainerViewModel>> GetAllTrainersAsync(CancellationToken ct = default)
@@ -48,7 +48,7 @@ namespace MVC_App.Services.Classes
 
 
             var trainer = mapper.Map<MVC_App.Entities.Trainer>(createTrainer);
-            var result = await trainerRepository.AddAsync(trainer   , ct) > 0;
+            var result = await trainerRepository.AddAsync(trainer, ct) > 0;
 
             return result;
 
@@ -62,7 +62,7 @@ namespace MVC_App.Services.Classes
                 return null;
 
             var trainerVM = mapper.Map<TrainerToUpdateViewModel>(trainer);
-            return trainerVM    ;
+            return trainerVM;
         }
 
         public async Task<bool> UpdateTrainerAsync(int id, TrainerToUpdateViewModel updateTrainer, CancellationToken ct = default)
@@ -91,7 +91,6 @@ namespace MVC_App.Services.Classes
 
             return await trainerRepository.DeleteAsync(trainer, ct) > 0;
         }
-
 
     }
 }

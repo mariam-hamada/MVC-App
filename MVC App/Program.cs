@@ -30,6 +30,7 @@ namespace MVC_App
             builder.Services.AddScoped<IPlanService, PlanService>();
             builder.Services.AddScoped<IMemberService, MemberService>();
             builder.Services.AddScoped<ITrainerService, TrainerService>();
+            builder.Services.AddScoped<ISessionService, SessionService>();
 
             builder.Services.AddAutoMapper(o => {
                 o.AddProfile(new MappingProfile());
