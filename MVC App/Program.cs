@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using MVC_App.Context;
+using MVC_App.DataSeeding;
 using MVC_App.Profiles;
 using MVC_App.Repositories.Classes;
 using MVC_App.Repositories.Interfaces;
@@ -10,7 +11,7 @@ namespace MVC_App
 {
     public class Program
     {
-        public static void Main(string[] args)
+        public static async Task Main(string[] args)
         {
             var builder = WebApplication.CreateBuilder(args);
 
@@ -26,17 +27,21 @@ namespace MVC_App
             builder.Services.AddScoped<IMemberRepository, MemberRepository>();
             builder.Services.AddScoped<ITrainerRepository, TrainerRepository>();
             builder.Services.AddScoped<ISessionRepository, SessionRepository>();
+            builder.Services.AddScoped(typeof(IGenericRepository<>), typeof(GenericRepository<>));
 
             builder.Services.AddScoped<IPlanService, PlanService>();
             builder.Services.AddScoped<IMemberService, MemberService>();
             builder.Services.AddScoped<ITrainerService, TrainerService>();
             builder.Services.AddScoped<ISessionService, SessionService>();
+            builder.Services.AddScoped<IMembershipService, MembershipService>();
 
             builder.Services.AddAutoMapper(o => {
                 o.AddProfile(new MappingProfile());
             });
 
             var app = builder.Build();
+
+            await app.MigrateAndSeed();
 
             // Configure the HTTP request pipeline.
             if (!app.Environment.IsDevelopment())

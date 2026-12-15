@@ -1,0 +1,25 @@
+﻿using Microsoft.EntityFrameworkCore;
+using MVC_App.Context;
+using MVC_App.DataSeeding;
+
+namespace MVC_App
+{
+    public static class ProgramExtension
+    {
+        public static async Task<WebApplication> MigrateAndSeed(this WebApplication app)
+        {
+            using var scope = app.Services.CreateScope();
+            var dbContext = scope.ServiceProvider.GetRequiredService<GymDbContext>();
+
+            if((await dbContext.Database.GetAppliedMigrationsAsync()).Any())
+            {
+                await dbContext.Database.MigrateAsync();
+            }
+
+            var folderPath = Path.Combine(app.Environment.ContentRootPath, "wwwroot", "Files");
+            await GymDataSeeding.SeedAsync(dbContext, folderPath);
+            return app;
+
+        }
+    }
+}

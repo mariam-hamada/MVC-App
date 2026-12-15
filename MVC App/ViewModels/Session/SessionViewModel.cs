@@ -7,7 +7,7 @@
         public int Capacity { get; set; }
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
-        public string Name { get; set; } = default!;
+        public string TrainerName { get; set; } = default!;
 
         // Computed properties
         public string TimeRangeDisplay => $"{StartDate:hh:mm tt} - {EndDate:hh:mm tt}";

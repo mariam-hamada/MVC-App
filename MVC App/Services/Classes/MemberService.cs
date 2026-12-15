@@ -1,5 +1,5 @@
 ﻿using AutoMapper;
-using AutoMapper.Execution;
+using Member = MVC_App.Entities.Member;
 using MVC_App.Repositories.Interfaces;
 using MVC_App.Services.Interfaces;
 using MVC_App.ViewModels.Member;
@@ -8,11 +8,11 @@ namespace MVC_App.Services.Classes
 {
     public class MemberService : IMemberService
     {
-        private readonly IMemberRepository memberRepository;
+        private readonly IGenericRepository<Member> memberRepository;
         private readonly IMapper mapper;
         private readonly IMembershipRepository membershipRepository;
 
-        public MemberService(IMemberRepository memberRepository, IMapper mapper , IMembershipRepository membershipRepository)
+        public MemberService(IGenericRepository<Member> memberRepository, IMapper mapper, IMembershipRepository membershipRepository)
         {
             this.memberRepository = memberRepository;
             this.mapper = mapper;

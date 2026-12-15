@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using GymManagement.ViewModels.Memberships;
 using MVC_App.Entities;
 using MVC_App.ViewModels.Member;
 using MVC_App.ViewModels.Session;
@@ -13,6 +14,7 @@ namespace MVC_App.Profiles
            MemberMapping();
            TrainerMapping();
            SessionMapping();
+           MembershipMapping();
         }
         private void MemberMapping()
         {
@@ -90,12 +92,23 @@ namespace MVC_App.Profiles
         {
             CreateMap<CreateSessionViewModel, Session>();
             CreateMap<Session, SessionViewModel>()
-                .ForMember(dest => dest.Name, opt => opt.MapFrom(src => src.Trainer.Name));
+             .ForMember(
+                 dest => dest.TrainerName,
+                 opt => opt.MapFrom(src => src.Trainer != null ? src.Trainer.Name : string.Empty));
             CreateMap<Session, UpdateSessionViewModel>();
             CreateMap<UpdateSessionViewModel, Session>()
                 .ForMember(dest => dest.Id, opt => opt.Ignore())
                 .ForMember(dest => dest.Capacity, opt => opt.Ignore());
             CreateMap<Trainer, TrainerSelectViewModel>();
+        }
+        private void MembershipMapping()
+        {
+            CreateMap<Membership, MembershipViewModel>()
+                .ForMember(dest => dest.MemberName, opt => opt.MapFrom(src => src.Member.Name))
+                .ForMember(dest => dest.PlanName, opt => opt.MapFrom(src => src.Plan.Name));
+
+            CreateMap<Member, MemberSelectListViewModel>();
+            CreateMap<Plan, PlanSelectListViewModel>();
         }
 
     }

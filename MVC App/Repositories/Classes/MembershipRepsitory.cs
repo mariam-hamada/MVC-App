@@ -6,17 +6,26 @@ using System.Linq.Expressions;
 
 namespace MVC_App.Repositories.Classes
 {
-    public class MembershipRepsitory : IMembershipRepository
+    public class MembershipRepsitory : GenericRepository<Membership>, IMembershipRepository
     {
         private readonly GymDbContext dbContext;
 
-        public MembershipRepsitory( GymDbContext dbContext )
+        public MembershipRepsitory( GymDbContext dbContext ) : base(dbContext)
         {
             this.dbContext = dbContext;
         }
-        public async Task<bool> AnyAsync(Expression<Func<Membership, bool>> expression, CancellationToken ct = default)
+
+        public async Task<IEnumerable<Membership>> GetAllMembershipsWithMemberAndPlanAsync(Expression<Func<Membership, bool>>? exp, CancellationToken ct = default)
         {
-            return await dbContext.Memberships.AnyAsync(expression);
+            return exp is null?
+                await dbContext.Memberships.Include(m => m.Member).Include(m => m.Plan).ToListAsync(ct) 
+                :
+                await dbContext.Memberships.Where(exp).Include(m => m.Member).Include(m => m.Plan).ToListAsync(ct);
+        }
+
+        public async Task<DateTime?> GetLatestEndDateAsync(int memberId, DateTime now, CancellationToken ct = default)
+        {
+            return await dbContext.Memberships.Where(M => M.MemberId == memberId && M.EndDate > now).MaxAsync(M => (DateTime?) M.EndDate , ct);
         }
     }
 }
