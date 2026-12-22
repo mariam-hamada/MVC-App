@@ -12,5 +12,7 @@ namespace MVC_App.Repositories.Interfaces
         Task<TEntity?> GetFirstOrDefault(Expression<Func<TEntity, bool>> exp, CancellationToken ct = default);
         Task<int> UpdateAsync(CancellationToken ct = default);
         Task<int> DeleteAsync(TEntity entity, CancellationToken ct = default);
+        Task<int> CountAsync(Expression<Func<TEntity, bool>>? exp, CancellationToken ct = default);
+
     }
 }

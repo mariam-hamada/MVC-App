@@ -8,10 +8,12 @@ namespace MVC_App.Controllers
     public class MemberController : Controller
     {
         private readonly IMemberService memberService;
+        private readonly IAttachmentService attachmentService;
 
-        public MemberController(IMemberService memberService)
+        public MemberController(IMemberService memberService , IAttachmentService attachmentService)
         {
             this.memberService = memberService;
+            this.attachmentService = attachmentService;
         }
         public async Task<IActionResult> Index(CancellationToken ct = default)
         {
@@ -110,5 +112,16 @@ namespace MVC_App.Controllers
             TempData["SuccessMessage"] = "Member Deleted Successfully!";
             return RedirectToAction(nameof(Index));
         }
+
+        [HttpGet]
+        public async Task<IActionResult>Picture(int id , CancellationToken ct = default)
+        {
+            var photo = await memberService.GetMemberPhotoAsync(id, ct);
+            if (string.IsNullOrEmpty(photo)) return NotFound();
+
+            var file = attachmentService.GetFile(photo, "MembersPhoto");
+            if (file is null) return NotFound();
+            return File(file.Value.stream, file.Value.ContentType);
+        } 
     }
 }

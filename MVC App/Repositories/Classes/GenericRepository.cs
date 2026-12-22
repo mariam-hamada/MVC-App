@@ -58,5 +58,11 @@ namespace MVC_App.Repositories.Classes
             dbContext.Set<TEntity>().Remove(entity);
             return await SaveAsync(ct);
         }
+
+        public async Task<int> CountAsync(Expression<Func<TEntity, bool>>? exp, CancellationToken ct = default)
+        {
+            return exp is null ? await dbContext.Set<TEntity>().CountAsync(ct) :
+                await dbContext.Set<TEntity>().CountAsync(exp, ct);
+        }
     }
 }
